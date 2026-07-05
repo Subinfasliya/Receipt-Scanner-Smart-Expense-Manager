@@ -5,6 +5,7 @@ const Dropdown = ({
   options,
   value,
   onChange,
+  error,
   placeholder = "Select an option",
 }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -93,6 +94,10 @@ const Dropdown = ({
             ))}
           </ul>
         )}
+
+         <div className="absolute mt-2">
+          {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
+        </div>
       </div>
     </>
   );

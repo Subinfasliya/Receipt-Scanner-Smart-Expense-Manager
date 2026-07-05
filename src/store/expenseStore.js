@@ -76,9 +76,9 @@ export const useExpenseStore = create((set, get) => ({
 
   // Update
 
-  updateExpense: (id, updatedData) => {
+  updateExpense: (updatedData) => {
     const updatedExpenses = get().expenses.map((expense) =>
-      expense.id === id ? { ...expense, ...updatedData } : expense,
+      expense.id === updatedData.id ?  updatedData : expense,
     );
 
     saveExpenses(updatedExpenses);

@@ -1,204 +1,58 @@
-// import { BiPlus, BiTrash } from "react-icons/bi";
-// import { SlCalender } from "react-icons/sl";
-// import { CiClock2 } from "react-icons/ci";
-// import { Link, useLocation, useNavigate } from "react-router";
-// import { useReceiptStore } from "../store/receiptStore";
-// import Table from "../components/common/Table";
-// import { toast } from "react-toastify";
-
-// const ReviewReceipt = () => {
-
-//   return (
-//     <div className="min-h-screen bg-gray-100 flex">
-//       {/* CONTENT */}
-//       <div
-//            className="p-6">
-//         <div className="bg-white rounded-xl border p-5">
-//           <div
-//             className={`grid  gap-6 ${hasImage ? "grid-cols-1 xl:grid-cols-2" : "grid-cols-1"} `}
-//           >
-//             {/* Receipt Preview */}
-//             {hasImage && (
-//               <div className="border rounded-xl p-4">
-//                 <h3 className="font-semibold mb-4">Receipt Preview</h3>
-
-//                 <div className="flex justify-center">
-//                   <img
-//                     src={image}
-//                     alt="Receipt"
-//                     className="max-h-[600px] object-contain"
-//                   />
-//                 </div>
-//               </div>
-//             )}
-
-//             {/* form */}
-
-//             <div
-//               className={`border rounded-xl p-4 ${
-//                 !hasImage ? "max-w-5xl mx-auto w-full" : ""
-//               }`}
-//             >
-//               <h3 className="font-semibold mb-4">
-//                 {hasImage ? "Extracted Details" : "Add Expense"}
-//               </h3>
-
-//               <div className="grid md:grid-cols-2 gap-4">
-//                 <div>
-//                   <label className="text-sm font-medium block mb-1">Date</label>
-
-//                   <div className="relative">
-//                     <input
-//                       type="text"
-//                       className="w-full border rounded-lg p-3"
-//                       value={formData.date}
-//                       onChange={(e) =>
-//                         setFormData({ ...formData, date: e.target.value })
-//                       }
-//                     />
-
-//                     <SlCalender
-//                       size={18}
-//                       className="absolute right-3 top-3.5 text-gray-400"
-//                     />
-//                   </div>
-//                 </div>
-
-//                 <div>
-//                   <label className="text-sm font-medium block mb-1">Time</label>
-
-//                   <div className="relative">
-//                     <input
-//                       type="text"
-//                       className="w-full border rounded-lg p-3"
-//                       value={formData.time}
-//                       onChange={(e) => setFormData({...formData, time:e.target.value})}
-//                     />
-
-//                     <CiClock2
-//                       size={18}
-//                       className="absolute right-3 top-3.5 text-gray-400"
-//                     />
-//                   </div>
-//                 </div>
-//               </div>
-
-//               <div className="mt-4">
-//                 <label className="text-sm font-medium block mb-1">
-//                   Merchant / Store
-//                 </label>
-
-//                 <input
-//                   type="text"
-//                   className="w-full border rounded-lg p-3"
-//                   value={formData.storeName}
-//                   onChange={(e) =>
-//                     setFormData({ ...formData, storeName: e.target.value })
-//                   }
-//                 />
-//               </div>
-
-//               <div className="mt-4">
-//                 <label className="text-sm font-medium block mb-1">
-//                   Total Amount
-//                 </label>
-
-//                 <input
-//                   type="text"
-//                   className="w-full border rounded-lg p-3"
-//                   value={formData.totalAmount}
-//                   onChange={(e) =>
-//                     setFormData({ ...formData, totalAmount: e.target.value })
-//                   }
-//                 />
-//               </div>
-
-//               <div className="mt-4">
-//                 <label className="text-sm font-medium block mb-1">Notes</label>
-
-//                 <textarea
-//                   name="notes"
-//                   rows={3}
-//                   className="w-full border rounded-lg p-3"
-//                   placeholder="Add a note..."
-//                   value={formData.note}
-//                   onChange={(e) =>
-//                     setFormData({ ...formData, note: e.target.value })
-//                   }
-//                 />
-//               </div>
-
-//               {/* ITEMS TABLE */}
-//               <div className="mt-6">
-//                 <div className="flex justify-between items-center mb-3">
-//                   <h3 className="font-semibold">Items</h3>
-
-//                   <button
-//                     onClick={addItem}
-//                     className="flex items-center gap-2 border rounded-lg px-3 py-2"
-//                   >
-//                     <BiPlus size={16} />
-//                     Add Item
-//                   </button>
-//                 </div>
-
-//                 <Table items={formData.items} categories={categories} />
-//               </div>
-
-//               {/* FOOTER BUTTONS */}
-//               <div className="flex justify-end gap-3 mt-6">
-//                 <button
-//                   className="border px-5 py-2 rounded-lg"
-//                   onClick={handleCancel}
-//                 >
-//                   Cancel
-//                 </button>
-
-//                 <button className="bg-black text-white px-5 py-2 rounded-lg">
-//                   Save Expense
-//                 </button>
-
-//               </div>
-//             </div>
-//           </div>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default ReviewReceipt;
-
 import { useState } from "react";
-import { useExpenseStore, useFormStore } from "../store/demoStore";
+import { useExpenseStore, useFormStore } from "../store/expenseStore";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router";
 import InputField from "../components/common/InputField";
 import Dropdown from "../components/common/Dropdown";
+import ExpenseForm from "../components/common/ExpenseForm";
+import { expenseSchema } from "../validation/expenseSchema";
+import { validateExpense } from "../validation/validateExpense";
+import { validateExpenseField } from "../validation/validateField";
+import { useCategoryStore } from "../store/categoryStore";
 
-const categoryOptions = [
-  { value: "medicines", label: "Medicines" },
-  { value: "food", label: "Food" },
-  { value: "grocery", label: "Grocery" },
-  { value: "personalCare", label: "Personal Care" },
-  { value: "others", label: "Others" },
-];
+
 
 const ReviewReceipt = () => {
+  const [errors, setErrors] = useState({});
+
   const formData = useFormStore((state) => state.formData);
   const setField = useFormStore((state) => state.setField);
   const resetForm = useFormStore((state) => state.resetForm);
   const addExpense = useExpenseStore((state) => state.addExpense);
   const image = useFormStore((state) => state.image);
+  const categories = useCategoryStore((state) => state.categories)
 
   const navigate = useNavigate();
 
   const hasImage = Boolean(image);
 
-  const handleFormSubmit = (e) => {
+
+  const handleFieldChange = async (field, value) => {
+    setField(field, value);
+    const error = await validateExpenseField(
+    field,
+    value,
+    formData
+  );
+
+  setErrors((prev) => ({
+    ...prev,
+    [field]: error,
+  }));
+  };
+
+  const handleFormSubmit = async (e) => {
     e.preventDefault();
+
+    const result = await validateExpense(formData)
+
+    if(!result.isValid){
+      setErrors(result.errors);
+      return
+    }
+
     addExpense(formData);
-    toast.success("Successfully Added new Expenses");
+    toast.success("Expense Added");
     resetForm();
     navigate("/app/expenses");
   };
@@ -238,67 +92,15 @@ const ReviewReceipt = () => {
                 {hasImage ? "Extracted Details" : "Add Expense"}
               </h3>
               <div className="gap-4">
+              
                 <form onSubmit={handleFormSubmit}>
-                  <InputField
-                    type={"date"}
-                    label={"Date"}
-                    name={"date"}
-                    value={formData.date}
-                    onChange={(e) => setField("date", e.target.value)}
+                  {/* Expense Form */}
+                  <ExpenseForm
+                    formData={formData}
+                    errors={errors}
+                    onChange={handleFieldChange}
+                    categoryOptions={categories}
                   />
-
-                  <InputField
-                    label={"Time"}
-                    type="time"
-                    id="time"
-                    name="time"
-                    value={formData.time}
-                    onChange={(e) => setField("time", e.target.value)}
-                  />
-
-                  <InputField
-                    label="Merchant Name"
-                    id="merchant"
-                    name="merchant"
-                    value={formData.merchant}
-                    onChange={(e) => setField("merchant", e.target.value)}
-                  />
-
-                  <div className=" mb-5">
-                    <label className="text-sm font-medium block mb-2">
-                      Category
-                    </label>
-                    <Dropdown
-                      options={categoryOptions}
-                      value={formData.category}
-                      onChange={(value) => setField("category", value)}
-                    />
-                  </div>
-
-                  <InputField
-                    label="Total Amount"
-                    type="amount"
-                    id="amount"
-                    name="amount"
-                    className="border"
-                    value={formData.amount}
-                    onChange={(e) => setField("amount", Number(e.target.value))}
-                  />
-
-                  <div className="mt-4">
-                    <label className="text-sm font-medium block mb-1">
-                      Notes
-                    </label>
-
-                    <textarea
-                      name="notes"
-                      rows={3}
-                      className="w-full border border-gray-300 rounded-lg shadow-sm px-4 p-3 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      placeholder="Add a note..."
-                      value={formData.note}
-                      onChange={(e) => setField("note", e.target.value)}
-                    />
-                  </div>
 
                   <div className="flex justify-between gap-3 mt-6">
                     <button

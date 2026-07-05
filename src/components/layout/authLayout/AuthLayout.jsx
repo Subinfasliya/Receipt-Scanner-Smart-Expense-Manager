@@ -13,9 +13,9 @@ const AuthLayout = () => {
         {/* Left Section */}
         <div className="lg:w-1/2 bg-white  flex items-center justify-center p-10">
           <div className="max-w-lg">
-            <h1 className="text-4xl font-bold text-gray-900 mb-6">
+            <h2 className="text-4xl font-bold text-gray-900 mb-6">
               Smart Expense Management <span className="text-[#7C3AED]">Made Simple</span>
-            </h1>
+            </h2>
 
             <p className="text-gray-600 text-lg mb-10">
               Scan receipts, track expenses, and get AI insights to save more.

@@ -1,6 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import InputField from "../common/InputField";
 import Dropdown from "../common/Dropdown";
+import { useExpenseStore } from "../../store/expenseStore";
+import { toast } from "react-toastify";
+import ExpenseForm from "../common/ExpenseForm";
+import { validateExpense } from "../../validation/validateExpense";
+import { validateExpenseField } from "../../validation/validateField";
 
 const categoryOptions = [
   { value: "medicines", label: "Medicines" },
@@ -12,6 +17,8 @@ const categoryOptions = [
 ];
 
 const EditExpenseModal = ({ expense, onClose }) => {
+  const updateExpense = useExpenseStore((state) => state.updateExpense);
+  const [errors, setErrors] = useState({});
   const [formData, setFormData] = useState({
     merchant: "",
     date: "",
@@ -20,72 +27,72 @@ const EditExpenseModal = ({ expense, onClose }) => {
     category: "",
   });
 
+  useEffect(() => {
+    if (expense) {
+      setFormData(expense);
+    }
+  }, [expense]);
+
+  const handleFieldChange = async (field, value) => {
+
+    const updatedForm = {
+      ...formData,
+      [field]: value,
+    };
+
+    setFormData(updatedForm);
+
+    const error = await validateExpenseField(field, value, updatedForm);
+
+    setErrors((prev) => ({
+      ...prev,
+      [field]: error,
+    }));
+  };
+
+  const handleEditSubmit = async (e) => {
+    e.preventDefault();
+
+    const result = await validateExpense(formData);
+
+    if (!result.isValid) {
+      setErrors(result.errors);
+      return;
+    }
+
+    updateExpense(formData);
+    toast.success("Successfully Updated Expense");
+    onClose();
+  };
+
   return (
     <>
       <div>
-        <div>
-          <InputField
-            label={"Merchant Name"}
-            name={"merchant"}
-            id="merchant"
-            value={expense.merchant}
-            onChange={(e) => console.log(e.target.value)}
+        <form onSubmit={handleEditSubmit}>
+          {/* Expense Form */}
+          <ExpenseForm
+            formData={formData}
+            errors={errors}
+            onChange={handleFieldChange}
+            categoryOptions={categoryOptions}
           />
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <InputField
-              label={"Time"}
-              type="time"
-              id="time"
-              name="time"
-              value={expense.time}
-              onChange={(e) => console.log(e.target.value)}
-            />
+
+          <div className="flex justify-between">
+            <button
+              className="border px-3 py-2 rounded-lg cursor-pointer font-semibold hover:bg-gray-500 hover:border-white hover:text-white "
+              onClick={onClose}
+              type="button"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="border px-3 py-2 rounded-lg cursor-pointer font-semibold hover:bg-[#7C3AED] hover:border-white hover:text-white"
+            >
+              Save
+            </button>
           </div>
-          <div>
-            <InputField
-              type={"date"}
-              label={"Date"}
-              name={"date"}
-              value={expense.date}
-              onChange={(e) => console.log(e.target.value)}
-            />
-          </div>
-        </div>
-
-        <div className=" mb-5">
-          <label className="text-sm font-medium block mb-2">Category</label>
-          <Dropdown
-            options={categoryOptions}
-            value={expense.category}
-            onChange={(value) => console.log(value)}
-          />
-        </div>
-
-        <div>
-          <InputField
-            label="Total Amount"
-            type="amount"
-            id="amount"
-            name="amount"
-            className="border"
-            value={expense.amount}
-            onChange={(e) => console.log(e.target.value)}
-          />
-        </div>
-
-        <div className="flex justify-between">
-          <button
-            className="border px-3 py-2 rounded-lg cursor-pointer font-semibold hover:bg-gray-500 hover:border-white hover:text-white "
-            onClick={onClose}
-          >
-            Cancel
-          </button>
-          <button className="border px-3 py-2 rounded-lg cursor-pointer font-semibold hover:bg-[#7C3AED] hover:border-white hover:text-white">
-            Save
-          </button>
-        </div>
+        </form>
       </div>
     </>
   );

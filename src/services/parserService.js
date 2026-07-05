@@ -1,5 +1,4 @@
 import { extractAmount } from "../utils/amountExtractor";
-import { extractCategory } from "../utils/categoryExtractor";
 import { extractDate } from "../utils/dateExtractor";
 import { extractItems } from "../utils/itemsExtractor";
 import { extractStore } from "../utils/storeExtractor";

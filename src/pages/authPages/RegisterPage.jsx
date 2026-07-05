@@ -48,9 +48,7 @@ const RegisterPage = () => {
         email: values.email,
         password: values.password,
       };
-
-      console.log(newUser);
-      
+   
 
       users.push(newUser);
 

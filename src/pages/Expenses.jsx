@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import Dropdown from "../components/common/Dropdown";
 import SearchInput from "../components/common/SearchInput";
 import { filterExpenses } from "../utils/expensesUtils/filterExpenses";
-import { useExpenseStore } from "../store/demoStore";
+import { useExpenseStore } from "../store/expenseStore";
 import { FaEye } from "react-icons/fa";
 import { BiPencil, BiTrash } from "react-icons/bi";
 import ExpenseRow from "../components/common/ExpenseRow";
@@ -10,30 +10,8 @@ import { useAuth } from "../context/AuthContext";
 import { toast } from "react-toastify";
 import EditExpenseModal from "../components/expense/EditExpenseModal";
 import Modal from "../components/common/Modal";
-
-// const expenses = [
-//   {
-//     id: 1,
-//     date: "27-06-2026",
-//     merchant: "Lulu hypermarket",
-//     category: "Food",
-//     amount: 2680,
-//   },
-//   {
-//     id: 2,
-//     date: "20-06-2026",
-//     merchant: "Ozra Fashions",
-//     category: "Dress",
-//     amount: 7680,
-//   },
-//   {
-//     id: 3,
-//     date: "22-06-2026",
-//     merchant: "Relief Medicals",
-//     category: "Medicines",
-//     amount: 280,
-//   },
-// ];
+import { useCategoryStore } from "../store/categoryStore";
+import ViewExpenseModal from "../components/expense/ViewExpenseModal";
 
 const Expenses = () => {
   const { user } = useAuth();
@@ -41,6 +19,7 @@ const Expenses = () => {
   const allExpenses = useExpenseStore((state) => state.expenses);
   const deleteExpense = useExpenseStore((state) => state.deleteExpense);
   const updateExpense = useExpenseStore((state) => state.updateExpense);
+  const categories = useCategoryStore((state) => state.categories);
 
   const [filters, setFilters] = useState({
     search: "",
@@ -49,6 +28,7 @@ const Expenses = () => {
   });
 
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isViewOpen, setIsViewOpen] = useState(false);
   const [selectedExpense, setSelectedExpense] = useState(null);
 
   const filteredExpenses = useMemo(() => {
@@ -77,18 +57,10 @@ const Expenses = () => {
     { value: "lastMonth", label: "Last Month" },
   ];
 
-  const categories = [
-    { value: "", label: "All Category" },
-    { value: "food", label: "Food" },
-    { value: "travel", label: "Travel" },
-    { value: "shopping", label: "Shopping" },
-    { value: "health", label: "Health" },
-    { value: "personalCare", label: "Personal Care" },
-    { value: "others", label: "Others" },
-  ];
-
   const handleView = (expense) => {
     console.log("View :", expense);
+    setSelectedExpense(expense);
+    setIsViewOpen(true);
   };
 
   const editExpense = (expense) => {
@@ -107,6 +79,12 @@ const Expenses = () => {
     setIsEditOpen(false);
   };
 
+  // Close View Modal
+  const closeViewModal = () => {
+    setSelectedExpense(null);
+    setIsViewOpen(false);
+  };
+
   return (
     <>
       <section>
@@ -123,7 +101,7 @@ const Expenses = () => {
             />
           </section>
 
-          {/* Dropdown for Category */}
+          {/* Dropdown for Date Range */}
           <section>
             <Dropdown
               options={PRESETS}
@@ -179,7 +157,7 @@ const Expenses = () => {
         </div>
       </section>
 
-      {/* Modal */}
+      {/* Edit Modal */}
       <Modal
         isOpen={isEditOpen}
         onClose={closeEditModal}
@@ -192,6 +170,20 @@ const Expenses = () => {
           />
         )}
       </Modal>
+
+      {/* View Modal */}
+      <Modal
+  isOpen={isViewOpen}
+  onClose={closeViewModal}
+  title="Expense Details"
+>
+  {selectedExpense && (
+    <ViewExpenseModal
+      expense={selectedExpense}
+      onClose={closeViewModal}
+    />
+  )}
+</Modal>
     </>
   );
 };

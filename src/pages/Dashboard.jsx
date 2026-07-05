@@ -2,13 +2,13 @@ import ExpenseCard from "../components/dashboard/ExpenseCard";
 import { LuCalendarDays, LuPlus, LuWallet } from "react-icons/lu";
 import { RiPieChart2Line, RiUploadCloudLine } from "react-icons/ri";
 import { TfiReceipt } from "react-icons/tfi";
-import AIInsights from "../components/dashboard/AIInsights";
 import { useNavigate } from "react-router";
 import { lazy, Suspense, useEffect, useMemo } from "react";
 import ActionCard from "../components/dashboard/ActionCard";
-import { useExpenseStore, useFormStore } from "../store/demoStore";
-import { calculateTotalExpenses } from "../utils/calculateTotalExpenses";
+import { useExpenseStore, useFormStore } from "../store/expenseStore";
 import { useAuth } from "../context/AuthContext";
+import { useExpenseAnalytics } from "../hooks/expenseHooks/useExpenseAnalytics";
+import AIAssistant from "../components/ai/ai_assistant/AIAssistant";
 
 const ExpenseTrendChart = lazy(
   () => import("../components/dashboard/ExpenseTrendChart"),
@@ -17,19 +17,15 @@ const ExpenseTrendChart = lazy(
 //
 
 const Dashboard = () => {
-  const { user } = useAuth();
-  const allExpenses = useExpenseStore((state) => state.expenses);
+  const {
+    totalExpense,
+    currentMonthExpense,
+    currentMonthTransactions,
+    topCategoryExpense,
+    monthlyComparison,
+  } = useExpenseAnalytics();
+
   const navigate = useNavigate();
-
-  // Get Current user total Expense
-  const totalExpenses = useMemo(() => {
-        
-    const userExpense = allExpenses.filter(
-      (expense) => expense.userId === user.id,
-    );
-   return  calculateTotalExpenses(userExpense)
-  }, [allExpenses,user.id]);
-
 
   const handleReceiptUpload = () => {
     navigate("/app/upload-receipt");
@@ -43,23 +39,23 @@ const Dashboard = () => {
     {
       icon: <LuWallet size={30} />,
       title: "Total Expense",
-      total: `${totalExpenses}`,
-      description: "↑ 18.5% vs last month",
+      total: `₹  ${totalExpense}`,
+      description: "All Time",
       iconBg: "bg-[#EDE9FE]",
       iconColor: "text-[#7C3AED]",
     },
     {
       icon: <LuCalendarDays size={30} />,
       title: "This Month Expense",
-      total: "₹15,520",
-      description: "↑ 12.8% vs last month",
+      total: `₹ ${currentMonthExpense}`,
+      description: monthlyComparison.message,
       iconBg: "bg-[#DCFCE7]",
       iconColor: "text-[#22C55E]",
     },
     {
       icon: <TfiReceipt size={30} />,
-      title: "Total Scanned Receipts",
-      total: 25,
+      title: "Total Transactions",
+      total: currentMonthTransactions,
       description: "This month",
       iconBg: "bg-[#FFEDD5]",
       iconColor: "text-[#F97316]",
@@ -67,8 +63,8 @@ const Dashboard = () => {
     {
       icon: <RiPieChart2Line size={30} />,
       title: "Top Category",
-      total: "Food",
-      description: "₹6,400 (41%)",
+      total: topCategoryExpense.category,
+      description: `₹ ${topCategoryExpense.amount}` ,
       iconBg: "bg-[#DBEAFE]",
       iconColor: "text-[#2563EB]",
     },
@@ -132,22 +128,18 @@ const Dashboard = () => {
             </div>
           </section>
 
-          {/* Recent Expenses */}
-          <div className="bg-white rounded-2xl p-6 shadow-sm">
-            Recent Expenses Table
-          </div>
+          {/* Recent Expenses Phase 2*/}
+       
         </div>
 
         {/* Right Section */}
         <div className="col-span-12 xl:col-span-4 space-y-6">
-          {/* AI Insights */}
-          <div className="bg-white rounded-2xl p-6 shadow-sm">
-            <AIInsights />
-          </div>
+          {/* AI Insights Phase 2 */}
+     
 
           {/* AI Assistant */}
-          <div className="bg-white rounded-2xl p-6 shadow-sm h-[500px]">
-            AI Assistant
+          <div className="bg-white rounded-2xl  shadow-sm h-[500px]">
+            <AIAssistant/>
           </div>
         </div>
       </div>

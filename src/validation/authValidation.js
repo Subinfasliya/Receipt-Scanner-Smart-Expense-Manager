@@ -12,9 +12,7 @@ export const registerSchema = Yup.object({
 
   lastName: Yup.string()
     .trim()
-    .min(2, "Name must be at least 3 characters")
     .max(30, "Name not exceed more than 30 characters")
-    .required("Name is required")
     .matches(/^[A-Za-z\s]+$/, "Last name can contain only letters"),
 
   email: Yup.string()
