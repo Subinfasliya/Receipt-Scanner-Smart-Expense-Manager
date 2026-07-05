@@ -1,23 +1,4 @@
-// const formatTimeTo24h = (timeStr) => {
-//   const timeRegex = /\b(\d{1,2}:\d{2})\s*(AM|PM)?\b/i;
-//   if (!timeStr) return "";
 
-//   let [time, modifier] = timeStr.split(" ");
-
-//   let [hours, minutes] = time.split(":");
-
-//   hours = parseInt(hours, 10);
-
-//   if (modifier === "PM" && hours !== 12) {
-//     hours += 12;
-//   }
-
-//   if (modifier === "AM" && hours === 12) {
-//     hours = 0;
-//   }
-
-//   return `${String(hours).padStart(2, "0")}:${minutes}`;
-// };
 
 const normalizeTime = (timeStr) => {
   const match = timeStr.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);

@@ -2,7 +2,7 @@ import { LuWallet } from "react-icons/lu";
 
 const ExpenseCard = ({title,total,description,icon,iconBg,iconColor}) => {
 
-  console.log(total);
+
   
   return (
     <>

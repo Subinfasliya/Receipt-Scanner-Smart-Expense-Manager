@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ResponsiveContainer,
   LineChart,
@@ -10,79 +10,44 @@ import {
   Area,
   ComposedChart,
 } from "recharts";
-
-const expenseData = {
-  "3months": [
-    { month: "Apr", expense: 9000 },
-    { month: "May", expense: 12000 },
-    { month: "Jun", expense: 15250 },
-  ],
-
-  "6months": [
-    { month: "Jan", expense: 5000 },
-    { month: "Feb", expense: 7000 },
-    { month: "Mar", expense: 6000 },
-    { month: "Apr", expense: 9000 },
-    { month: "May", expense: 12000 },
-    { month: "Jun", expense: 55250 },
-  ],
-
-  "1year": [
-    { month: "Jul", expense: 3000 },
-    { month: "Aug", expense: 4500 },
-    { month: "Sep", expense: 6000 },
-    { month: "Oct", expense: 7000 },
-    { month: "Nov", expense: 8500 },
-    { month: "Dec", expense: 9000 },
-    { month: "Jan", expense: 5000 },
-    { month: "Feb", expense: 7000 },
-    { month: "Mar", expense: 6000 },
-    { month: "Apr", expense: 9000 },
-    { month: "May", expense: 12000 },
-    { month: "Jun", expense: 55250 },
-  ],
-};
+import { getExpenseTrend } from "../../utils/expenseAnalytics/expenseAnalytics";
+import { useExpenseAnalytics } from "../../hooks/expenseHooks/useExpenseAnalytics";
+import Dropdown from "../common/Dropdown";
+import { periodOptions } from "../../constants/periodOptions";
 
 const ExpenseTrendChart = () => {
+  const [period, setPeriod] = useState("6months");
 
-  console.log("ExpenseTrendChart Component Rendered");
-  
+  const { userExpenses } = useExpenseAnalytics();
 
-  const [period,setPeriod] = useState("6months");
-
-  const chartData = expenseData[period]
+  const chartData = useMemo(() => {
+    return getExpenseTrend(userExpenses, period);
+  }, [userExpenses, period]);
 
   return (
     <>
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-lg font-semibold">
-          Monthly Expense Trend
-        </h2>
+        <h2 className="text-lg font-semibold">Monthly Expense Trend</h2>
 
-        <select className="border rounded-lg px-3 py-2 text-sm" value={period} onChange={(e) => setPeriod(e.target.value)}>
-          <option value={"3months"}>Last 3 Months</option>
-          <option value={"6months"}>Last 6 Months</option>
-          <option value={"1year"}>Last Year</option>
-        </select>
+        <div>
+          <Dropdown
+            options={periodOptions}
+            value={period}
+            onChange={setPeriod}
+          />
+        </div>
       </div>
 
-      <div className="h-80">
-        <ResponsiveContainer width="100%" height="100%">
+      <div className="w-full h-80">
+        <ResponsiveContainer width={"100%"} height={320}>
           <ComposedChart data={chartData}>
-            <CartesianGrid
-              strokeDasharray="3 3"
-              vertical={false}
-            />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} />
 
             <XAxis dataKey="month" />
 
-            <YAxis
-              tickFormatter={(value) => `₹${value / 1000}K`}
-            />  
+            <YAxis tickFormatter={(value) => `₹${value / 1000}K`} />
 
-            <Tooltip
-              formatter={(value) => [`₹${value}`, "Expense"]}
-            />
+            <Tooltip formatter={(value) => [`₹${value}`, "Expense"]} />
 
             <Area
               type="monotone"
@@ -103,8 +68,9 @@ const ExpenseTrendChart = () => {
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-        <p className="text-center font-semibold"><span></span> Expenses (₹)</p>
-
+      <p className="text-center font-semibold">
+        <span></span> Expenses (₹)
+      </p>
     </>
   );
 };

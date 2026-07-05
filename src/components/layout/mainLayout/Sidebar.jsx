@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { BsHouseDoor } from "react-icons/bs";
 import { IoSettingsOutline, IoClose } from "react-icons/io5";
@@ -13,22 +12,12 @@ const sidebarButtons = [
     title: "Dashboard",
     icon: <BsHouseDoor size={20} />,
     path: "/app",
-    end:true,
+    end: true,
   },
   {
     title: "Expenses",
     icon: <LuCalendarFold size={20} />,
     path: "/app/expenses",
-  },
-  {
-    title: "Analytics",
-    icon: <VscGraph size={20} />,
-    path: "/app/analytics",
-  },
-  {
-    title: "Settings",
-    icon: <IoSettingsOutline size={20} />,
-    path: "/app/settings",
   },
 ];
 
@@ -53,21 +42,15 @@ const Sidebar = ({ open, setOpen }) => {
         `}
       >
         <div className="p-6">
-
           {/* Brand */}
           <div className="flex items-center justify-between mb-10">
             <div className="flex items-center gap-3">
-              <img
-                src="https://e7.pngegg.com/pngimages/880/128/png-clipart-scansource-imago-france-logo-point-of-sale-business-business-angle-text.png"
-                className="max-h-[25px]"
-              />
+              {/* Logo */}
+              <img src="/Receipt-Logo-transparent.png" alt="ScanSpend Website Logo" className="max-w-12 " />
               <h2 className="text-2xl font-bold">ScanSpend</h2>
             </div>
 
-            <button
-              className="md:hidden"
-              onClick={() => setOpen(false)}
-            >
+            <button className="md:hidden" onClick={() => setOpen(false)}>
               <IoClose size={22} />
             </button>
           </div>
@@ -75,10 +58,7 @@ const Sidebar = ({ open, setOpen }) => {
           {/* Links */}
           <div className="space-y-5">
             {sidebarButtons.map((button) => (
-              <div
-                key={button.title}
-                onClick={() => setOpen(false)}
-              >
+              <div key={button.title} onClick={() => setOpen(false)}>
                 <SidebarButton {...button} />
               </div>
             ))}
@@ -94,14 +74,10 @@ const Sidebar = ({ open, setOpen }) => {
                 Unlock advanced features and reports.
               </p>
 
-              <Link
-                to="/premium"
-                className="block mt-3 px-5 py-2 bg-[#7C3AED] text-white rounded-lg text-sm"
-              >
+              <Link className="block mt-3 px-5 py-2 bg-[#7C3AED] text-white rounded-lg text-sm">
                 Upgrade Now
               </Link>
             </div>
-
           </div>
         </div>
       </div>
